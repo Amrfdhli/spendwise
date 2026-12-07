@@ -24,7 +24,6 @@ and the purchase, and turns saved money into visible progress toward an emergenc
    (and celebrated). Skipped purchases count as impulse wins.
 4. **Goals** — create any goal, move money aside, watch the progress bar fill. Emergency Fund is created by default.
 5. **Coach** — deterministic insights: biggest leak, week-over-week trend, impulse wins ("You resisted 4 purchases = RM135 saved"), and goal ETA.
-6. **Demo mode** — the 🐛 icon on Home seeds 3 weeks of realistic demo data for a convincing presentation.
 
 ## Tech
 
@@ -34,23 +33,22 @@ and the purchase, and turns saved money into visible progress toward an emergenc
 - Rule-based insight engine (no API keys, deterministic, free)
 - Currency: RM (MYR)
 
-## Build & run
+## Build the APK
+
+Requirements: [Flutter SDK](https://docs.flutter.dev/get-started/install) and Android SDK (installed via Android Studio).
 
 ```bash
 flutter pub get
-flutter run            # on a connected device/emulator
 flutter build apk --release
 ```
 
-APK output: `build/app/outputs/flutter-apk/app-release.apk`
+The APK is generated at: `build/app/outputs/flutter-apk/app-release.apk`
 
-## Install on your friend's phone (demo)
+## Install on your phone
 
-1. Copy `app-release.apk` to their phone (WhatsApp/Telegram/USB all work).
+1. Copy `app-release.apk` to the phone (WhatsApp/Telegram/USB all work).
 2. Open the APK → allow "Install from unknown sources" when prompted.
-3. Open SpendWise, tap the 🐛 icon once to load demo data, then walk them through
-   the Impulse brake with something they've been eyeing. When they hit **Glad I skipped**,
-   the coach updates instantly.
+3. Open SpendWise and start logging expenses and holds — no account needed, everything stays on the device.
 
 ## Future (post-hackathon)
 

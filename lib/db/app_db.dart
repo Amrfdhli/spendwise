@@ -166,33 +166,4 @@ class AppDb {
     return (r.first['c'] as num?)?.toInt() ?? 0;
   }
 
-  // ---- Demo seeding ----
-  Future<void> seedDemoData() async {
-    final now = DateTime.now();
-    final rnd = DateTime.now().millisecondsSinceEpoch;
-    final categories = ['Shopee/TikTok', 'Food', 'Games', 'Snacks', 'Transport'];
-    for (var d = 0; d < 21; d++) {
-      final day = now.subtract(Duration(days: d));
-      final n = (rnd + d) % 3 + 1;
-      for (var i = 0; i < n; i++) {
-        final cat = categories[(rnd + d * 7 + i * 3) % categories.length];
-        final amount = 5.0 + ((rnd + d * 13 + i * 29) % 45).toDouble();
-        await addExpense(Expense(
-          amount: amount,
-          category: cat,
-          note: '',
-          isNeed: cat == 'Transport',
-          createdAt: day.subtract(Duration(hours: i * 3)),
-        ));
-      }
-    }
-    final goal = (await goals()).firstWhere((g) => g.isEmergency);
-    for (var w = 1; w <= 4; w++) {
-      await (await db).insert('allocations', Allocation(
-        goalId: goal.id!,
-        amount: 50,
-        createdAt: now.subtract(Duration(days: 7 * w)),
-      ).toMap());
-    }
-  }
 }
