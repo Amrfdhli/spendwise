@@ -33,7 +33,15 @@ and the purchase, and turns saved money into visible progress toward an emergenc
 - Rule-based insight engine (no API keys, deterministic, free)
 - Currency: RM (MYR)
 
-## Build the APK
+## 📲 Install (no Flutter needed)
+
+Download the ready-made APK from the [Releases page](https://github.com/Amrfdhli/spendwise/releases/latest):
+
+1. On your Android phone, open [github.com/Amrfdhli/spendwise/releases/latest](https://github.com/Amrfdhli/spendwise/releases/latest) and download `app-release.apk`.
+2. Open the APK → allow "Install from unknown sources" when prompted.
+3. Open SpendWise and start logging expenses and holds — no account needed, everything stays on the device.
+
+## Build from source (developers)
 
 Requirements: [Flutter SDK](https://docs.flutter.dev/get-started/install) and Android SDK (installed via Android Studio).
 
