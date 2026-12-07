@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../currency.dart';
 import '../db/app_db.dart';
+import '../logic/budget_guard.dart';
 import '../models/models.dart';
 import '../theme.dart';
 import '../widgets/section.dart';
@@ -55,17 +56,26 @@ class _GoalsScreenState extends State<GoalsScreen> {
 
   Future<void> _openAllocate(Goal g) async {
     final ctrl = TextEditingController();
+    final balance = await BudgetGuard.getBalance();
     final amount = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.card,
         title: Text('Move money to ${g.name}'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Amount (RM)', prefixText: 'RM '),
-        ),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (balance != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text('Main account: ${rm(balance)}',
+                  style: const TextStyle(fontSize: 13, color: AppColors.subtext)),
+            ),
+          TextField(
+            controller: ctrl,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Amount (RM)', prefixText: 'RM '),
+          ),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           ElevatedButton(
@@ -77,8 +87,23 @@ class _GoalsScreenState extends State<GoalsScreen> {
       ),
     );
     if (amount != null && amount > 0) {
+      // Block moving more money than the account actually has.
+      final balance = await BudgetGuard.getBalance();
+      if (balance != null && amount > balance) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              backgroundColor: AppColors.danger,
+              content: Text(
+                  'Not enough money — your main account only has ${rm(balance)}.')));
+        }
+        return;
+      }
       await db.addAllocation(Allocation(
           goalId: g.id!, amount: amount, createdAt: DateTime.now()));
+      // Money set aside leaves the main account.
+      if (balance != null) {
+        await BudgetGuard.setBalance(balance - amount);
+      }
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

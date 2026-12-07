@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../currency.dart';
 import '../db/app_db.dart';
+import '../logic/budget_guard.dart';
 import '../logic/notifier.dart';
 import '../models/models.dart';
 import '../theme.dart';
@@ -76,10 +77,26 @@ class _BrakeScreenState extends State<BrakeScreen> {
 
   Future<void> _resolve(PurchaseHold h, HoldStatus status) async {
     await db.setHoldStatus(h.id!, status);
+    if (status == HoldStatus.skipped) {
+      // Money not spent goes straight to the emergency fund: record it as an
+      // allocation and deduct it from the main account balance.
+      final gs = await db.goals();
+      final emergency = gs.where((g) => g.isEmergency).firstOrNull;
+      if (emergency?.id != null) {
+        await db.addAllocation(Allocation(
+            goalId: emergency!.id!,
+            amount: h.amount,
+            createdAt: DateTime.now()));
+      }
+      final balance = await BudgetGuard.getBalance();
+      if (balance != null) {
+        await BudgetGuard.setBalance(balance - h.amount);
+      }
+    }
     await _load();
     if (!mounted) return;
     final msg = status == HoldStatus.skipped
-        ? 'Nice! ${rm(h.amount)} stays in your pocket — that goes toward your goals. 🎉'
+        ? 'Nice! ${rm(h.amount)} skipped and auto-moved to your Emergency Fund. 🎉'
         : 'OK — you waited 24h and still want it. Log it as an expense so it shows in your leaks.';
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
